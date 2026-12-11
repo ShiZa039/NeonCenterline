@@ -9,7 +9,7 @@ RU · EN
 
 - Центральные линии — «Моно» для моноширинных (неоновых) шрифтов и «Курсив» (бета) для рукописных. Результат — кривые на слое «Неон - центр».
 - Контур — очистить (убрать наложения и петли), упростить (меньше узлов), разбить на буквы (дырки остаются в своих буквах).
-- Раскладка — детали на листы по контуру или по габаритам (бета), одинаковые — в группы, лапша (полосы), кубик (развёртка под фрезеровку), люверсы по краю баннера.
+- Раскладка — импорт DXF пачкой (без окна на каждый файл), детали на листы по контуру или по габаритам (бета), одинаковые — в группы, лапша (полосы), кубик (развёртка под фрезеровку), люверсы по краю баннера.
 - Линии — длина контуров и линий, выделить центральные линии, подогнать линии под кратность реза.
 - Сохранить по правилам — имя файла по правилам отдела (печать, материал, размеры, клиент, номер), правила — в общем файле.
 - У всех инструментов — окно хода работы (видно, что плагин работает, а не CorelDRAW завис) и отчёт с кнопками «ОК» / «Отмена» (отменить всё сделанное одним шагом). У очистки, упрощения, разбивки и раскладки можно оставить оригинал.
@@ -48,7 +48,7 @@ RU · EN
 | Группа | Кнопки |
 |---|---|
 | Контур ▾ | Упростить контур, Очистить контур, Разбить на буквы |
-| Раскладка ▾ | Раскладка на листы (бета), Одинаковые — в группы, Лапша (полосы), Кубик, Люверсы |
+| Раскладка ▾ | Импорт DXF пачкой, Раскладка на листы (бета), Одинаковые — в группы, Лапша (полосы), Кубик, Люверсы |
 | Линии ▾ | Длина контуров и линий, Выделить центральные линии, Подогнать под кратность реза |
 | Настройки и помощь ▾ | Настройки, Проверить обновления, О программе |
 
@@ -108,6 +108,8 @@ RU · EN
 Одинаковые — в группы (NeonCenterline.NeonTools.GroupSame) — находит среди выделенного объекты одной формы и одного цвета и собирает их в группы «Одинаковые: N шт · Ш × В мм». Контур сравнивается с точностью 0.1 мм, без поворота и зеркала; сравнивается сам контур, поэтому число и расстановка узлов, начало и направление обхода не важны — одна и та же цифра из разных переводов текста в кривые собирается вместе. В отчёте — ведомость форм по убыванию числа штук.
 
 Лапша (NeonCenterline.NeonTools.MakeNoodles) — резы для полос на плоттере, лазере, фрезере: длина и ширина лапши, количество полос и хвосты — выход реза за линию другого реза, отдельно у горизонтальных резов (за отрезы) и у вертикальных отрезов (за крайние горизонтальные): лазеру и плоттеру хватает 1–2 мм, фрезе — 2–5 мм запаса. Получается N + 1 горизонтальных резов и два вертикальных отреза на концах. Для фрезы — галочка «Фреза» и её диаметр: фреза режет по центральной линии и съедает по радиусу с каждой стороны, поэтому горизонтальные резы идут через ширину + диаметр, а отрезы стоят на радиус за концами полос — после фрезы полосы выходят ровно заданного размера. Порядок объектов — порядок резки: горизонтальные сверху вниз зигзагом (первый — слева направо, дальше направления чередуются — станок не ходит вхолостую), вертикальные отрезы — в самом конце списка, тоже по ходу. Всё — одной группой в центре страницы.
+
+Импорт DXF пачкой (NeonCenterline.NeonTools.ImportDxfBatch) — импортирует все DXF из выбранной папки без окна «Импорт файла AutoCAD» на каждый файл. В окне плагина один раз на всю пачку: папка (выбор деревом, видно, сколько в ней DXF), единицы (метрические — 1 единица = 1 мм, английские или авто), сокращать число узлов, каждый файл — группой с именем файла, расстояние между деталями. Проекция — сверху, масштаб 1:1. CorelDRAW не сохраняет координаты из файлов (ставит импорт в центр страницы), поэтому детали встают рядами справа от страницы по порядку имён (числа — по значению: 2 раньше 10) и остаются выделенными — дальше «Раскладка на листы». В отчёте — сколько файлов импортировалось и какие нет (с текстом первой ошибки). Отмена — одним шагом. Если в DXF есть текст со шрифтом, которого нет на компьютере, CorelDRAW может спросить замену шрифта — это окно плагин убрать не может.
 
 Кубик (NeonCenterline.NeonTools.MakeBox) — развёртка кубика (короба) под фрезеровку из 6 деталей, соединение в ступеньку (четверть). В окне: длина, ширина, высота — наружные, толщина материала, высота ступеньки — сколько материала остаётся у края, зазор в ступеньке (по умолчанию 0,2 мм) и выход линий ступеньки за край (по умолчанию 2 мм). Получается: крышка и дно — Д × Ш, ступенька по всему краю (красный прямоугольник); перед и зад — Д × (В − 2·ступенька), ступенька вдоль боковых краёв (красные линии с выходом за край, чтобы фреза прошла насквозь); бока — (В − 2·ступенька) × (Ш − 2·ступенька), гладкие. Ступенька фрезеруется с внутренней стороны: ширина — толщина + зазор, глубина — толщина − высота ступеньки. Например, кубик 500 мм из материала 5 мм со ступенькой 2: крышка и дно 500 × 500 со ступенькой 5,2 мм, перед и зад 500 × 496, бока 496 × 496, глубина фрезеровки 3 мм. Чёрное — рез по контуру, контур 0,2 мм. Детали — развёрткой крестом в центре страницы, каждая своей группой, все выделены: дальше — «Раскладка на листы». В отчёте — размеры деталей, ширина и глубина ступеньки.
 
@@ -176,7 +178,7 @@ Features
 
 - Centerlines — Mono for monoline (neon) fonts and Script (beta) for handwritten ones. Output: curves on the layer "Неон - центр".
 - Outline — clean (remove overlaps and loops), simplify (fewer nodes), split into letters (holes stay in their letters).
-- Layout — nest parts on sheets by outline or by bounding boxes (beta), group identical, strips, box (a layout for a router), grommets along a banner edge.
+- Layout — batch DXF import (no dialog per file), nest parts on sheets by outline or by bounding boxes (beta), group identical, strips, box (a layout for a router), grommets along a banner edge.
 - Lines — length of outlines and lines, select centerlines, fit lines to the cut step.
 - Save by rules — the file name follows your team's rules (print, material, size, client, number); the rules live in a shared file.
 - Every tool has a progress window (you can see the plugin is working and CorelDRAW has not hung) and a report with OK / Cancel (undo all of it in one step). Clean, simplify, split and nesting can keep the original.
@@ -215,7 +217,7 @@ Mono, Script | Outline ▾, Lines ▾, Layout ▾ | Save by rules | Settings and
 | Group | Buttons |
 |---|---|
 | Outline ▾ | Simplify outline, Clean outline, Split into letters |
-| Layout ▾ | Nest on sheets (beta), Group identical, Strips, Box, Grommets |
+| Layout ▾ | Batch DXF import, Nest on sheets (beta), Group identical, Strips, Box, Grommets |
 | Lines ▾ | Length of outlines and lines, Select centerlines, Fit to the cut step |
 | Settings and help ▾ | Settings, Check for updates, About |
 
@@ -275,6 +277,8 @@ By outline, a part becomes a grid of cells (about 0.7 mm on a 900×600 sheet, ab
 Group identical (NeonCenterline.NeonTools.GroupSame) — finds selected objects of the same shape and colour and groups them as "Identical: N pcs · W × H mm". Outlines are compared within 0.1 mm, no rotation or mirroring; the outline itself is compared, so the number and placement of nodes, the start point and direction do not matter — the same digit from different text-to-curves conversions is grouped together. The report lists the shapes by count.
 
 Strips (NeonCenterline.NeonTools.MakeNoodles) — cut lines for strips on a plotter, laser or router: strip length and width, the number of strips and the tails — how far a cut runs past the other cut's line, separately for horizontal cuts (past the end cuts) and vertical end cuts (past the outer horizontal ones): a laser or plotter needs 1–2 mm, a router 2–5 mm of margin. You get N + 1 horizontal cuts and two vertical end cuts. For a router tick "Router" and set the cutter diameter: the router cuts along the centre line and eats a radius on each side, so horizontal cuts are spaced by width + diameter and the end cuts sit a radius past the strip ends — after the router the strips come out exactly the size you set. The object order is the cutting order: horizontal cuts top to bottom in a zigzag (the first left to right, then alternating — no idle runs), the vertical end cuts at the very end of the list, also along the way. One group in the middle of the page.
+
+Batch DXF import (NeonCenterline.NeonTools.ImportDxfBatch) — imports every DXF in the chosen folder without the "Import AutoCAD file" dialog for each file. In the plugin window, once for the whole batch: the folder (picked from a tree, the window shows how many DXF files it has), units (metric — 1 unit = 1 mm, English or automatic), auto-reduce nodes, each file as a group named after the file, the gap between parts. Top projection, scale 1:1. CorelDRAW does not keep the coordinates from the files (it centres the import on the page), so the parts are laid out in rows to the right of the page in file-name order (numbers by value: 2 before 10) and stay selected — next, "Nest on sheets". The report says how many files were imported and which were not (with the first error). Undo is one step. If a DXF has text in a font missing on the computer, CorelDRAW may ask for a font substitute — the plugin cannot suppress that dialog.
 
 Box (NeonCenterline.NeonTools.MakeBox) — a 6-part box layout for a router, joined with a step (rabbet). In the window: length, width, height — outside sizes, material thickness, step height — how much material is left at the edge, clearance in the step (0.2 mm by default) and how far the step lines run past the edge (2 mm by default). You get: lid and bottom — L × W, a step all round (a red rectangle); front and back — L × (H − 2·step), a step along the side edges (red lines running past the edge so the cutter goes all the way through); sides — (H − 2·step) × (W − 2·step), plain. The step is milled on the inner face: width = thickness + clearance, depth = thickness − step height. For example, a 500 mm box from 5 mm material with a 2 mm step: lid and bottom 500 × 500 with a 5.2 mm step, front and back 500 × 496, sides 496 × 496, milling depth 3 mm. Black is the cut outline, 0.2 mm outlines. The parts are laid out as a cross in the middle of the page, each as its own group, all selected: next — "Nest on sheets". The report lists the part sizes and the step width and depth.
 

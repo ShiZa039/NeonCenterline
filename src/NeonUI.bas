@@ -27,7 +27,7 @@ Private Const REG_APP As String = "NeonCenterline"
 ' результат окна перед расчётом (frmNeonRun): True — «Построить» / «Упростить»
 Public NeonRunConfirmed As Boolean
 ' режим окна frmNeonRun: 0 — центральные линии, 1 — упрощение контура, 2 — люверсы, 3 — раскладка, 4 — лапша,
-' 5 — окно хода работы, 6 — кубик, 7 — сохранить по правилам
+' 5 — окно хода работы, 6 — кубик, 7 — сохранить по правилам, 8 — импорт DXF пачкой
 Public NeonRunMode As Long
 ' сохранить по правилам: окно перечитать (поменялись правила); выбранный полный путь файла
 Public NeonRunReopen As Boolean, NeonNmPath As String
@@ -35,7 +35,7 @@ Public NeonRunReopen As Boolean, NeonNmPath As String
 Public NeonRunScript As Boolean
 ' версия набора кнопок панели «Неон». Поднимать вместе с меткой [NeonToolbar N] в
 ' addon/NeonCenterline/AppUI.xslt, когда меняется состав панели (tools/gen_addon.py сверяет)
-Public Const NEON_TOOLBAR_VER As String = "14"
+Public Const NEON_TOOLBAR_VER As String = "15"
 ' файлы панели обновлены в этом сеансе (InstallToolbar): в памяти CorelDRAW ещё старый состав
 ' панели, сбрасывать её можно только после перезапуска
 Public NeonTbInstalled As Boolean
@@ -697,6 +697,49 @@ Public Function AskNameParams() As String
         AskNameParams = s
     End If
 End Function
+' окно перед импортом DXF пачкой (frmNeonRun в режиме 8): папка, единицы, узлы, группы, расстояние. Без
+' собранной формы — папка стандартным окном выбора, остальное — как было. False — отмена
+Public Function AskDxfParams() As Boolean
+    Dim f As Object, d As String, fl() As String
+    NeonRunMode = 8
+    On Error Resume Next
+    Set f = VBA.UserForms.Add("frmNeonRun")
+    On Error GoTo 0
+    If Not f Is Nothing Then
+        NeonRunConfirmed = False
+        f.Show
+        AskDxfParams = NeonRunConfirmed
+        Unload f
+        NeonRunMode = 0
+        Exit Function
+    End If
+    NeonRunMode = 0
+    d = NeonNmPickFolder(NeonDxfStartDir(), NeonL("dxf_pick"))
+    If Len(d) = 0 Then
+        Exit Function
+    End If
+    If NeonDxfList(d, fl) = 0 Then
+        MsgBox NeonLF("dxf_nofiles", d), vbExclamation, NeonL("dxf_title")
+        Exit Function
+    End If
+    SaveSetting REG_APP, "Dxf", "Dir", d
+    AskDxfParams = True
+End Function
+
+' папка DXF по умолчанию: последняя, иначе папка документа, иначе «Документы»
+Public Function NeonDxfStartDir() As String
+    Dim d As String
+    d = GetSetting(REG_APP, "Dxf", "Dir", "")
+    If Len(d) > 0 Then
+        If Not NeonNmDirOk(d) Then
+            d = ""
+        End If
+    End If
+    If Len(d) = 0 Then
+        d = NeonNmStartDir()
+    End If
+    NeonDxfStartDir = d
+End Function
 ' окно перед упрощением контура (то же окно frmNeonRun в режиме 1): допуск, показывать ли окно;
 ' без собранной формы — вопрос о допуске стандартным окном. False — отмена
 Public Function AskSimplifyParams() As Boolean
@@ -849,6 +892,8 @@ Public Sub NeonJobGo()
         MakeNoodles
     Case "box"
         MakeBox
+    Case "dxf"
+        ImportDxfBatch
     Case "cut"
         FitToCut
     End Select

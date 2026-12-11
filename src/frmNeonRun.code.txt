@@ -17,6 +17,8 @@ Option Explicit
 ' выход линий ступеньки за край.
 ' NeonRunMode = 7 — сохранить по правилам: поля частей шаблона из файла правил (списки и текст), номер,
 ' папка (выбор деревом), имя файла сразу, «Правила…» — открыть или выбрать файл правил.
+' NeonRunMode = 8 — импорт DXF пачкой: папка (выбор деревом, сколько в ней файлов), единицы, сокращение узлов,
+' каждый файл — группой, расстояние между деталями.
 
 ' люверсы: свой цвет ("S:..."), последний выбранный цвет из списка, защита от повторного Change
 Private gCustom As String, gLastIdx As Long, gBusy As Boolean
@@ -78,6 +80,10 @@ Private Sub UserForm_Initialize()
     End If
     If NeonRunMode = 7 Then
         InitName
+        Exit Sub
+    End If
+    If NeonRunMode = 8 Then
+        InitDxf
         Exit Sub
     End If
     Me.Caption = NeonLF("center_title_mode", NeonL(IIf(NeonRunScript, "mode_script", "mode_mono")))
@@ -868,12 +874,16 @@ End Sub
 ' «Выбрать…» — папка деревом; номер — следующий в новой папке
 Private Sub gNmDirB_Click()
     Dim d As String
-    d = NeonNmPickFolder(gNmDir)
+    d = NeonNmPickFolder(gNmDir, NeonL(IIf(NeonRunMode = 8, "dxf_pick", "nm_pick_dir")))
     If Len(d) > 0 Then
         gNmDir = d
         gNmDirL.Caption = NmShortPath(d, 60)
-        NmSuggestNum
-        NmPreview
+        If NeonRunMode = 8 Then
+            DxfShowCount
+        Else
+            NmSuggestNum
+            NmPreview
+        End If
     End If
 End Sub
 
@@ -884,6 +894,74 @@ Private Sub gNmRulB_Click()
         NeonRunReopen = True
         Me.Hide
     End If
+End Sub
+' импорт DXF пачкой: папка (кнопка — та же, что у «Сохранить по правилам»), сколько файлов, единицы (cboType),
+' сокращать узлы (chkFit), каждый файл — группой (chkAsk), расстояние между деталями (cboCut)
+Private Sub InitDxf()
+    Dim c As Object, lb As Object, y As Single, u As Long
+    For Each c In Me.Controls
+        c.Visible = False
+    Next c
+    Me.Caption = NeonL("dxf_title")
+    y = 12
+    Set lb = Me.Controls.Add("Forms.Label.1", "lblDxfDir", True)
+    lb.Left = 12: lb.Top = y + 4: lb.Width = 220: lb.Height = 18
+    lb.Caption = NeonL("lbl_dxf_dir")
+    Set gNmDirB = Me.Controls.Add("Forms.CommandButton.1", "btnNmDir", True)
+    gNmDirB.Left = 238: gNmDirB.Top = y: gNmDirB.Width = 100: gNmDirB.Height = 22
+    gNmDirB.Caption = NeonL("nm_dir_btn")
+    Set gNmDirL = Me.Controls.Add("Forms.Label.1", "lblNmDirV", True)
+    gNmDirL.Left = 12: gNmDirL.Top = y + 26: gNmDirL.Width = 326: gNmDirL.Height = 18
+    Set gNmNameL = Me.Controls.Add("Forms.Label.1", "lblDxfCount", True)
+    gNmNameL.Left = 12: gNmNameL.Top = y + 44: gNmNameL.Width = 326: gNmNameL.Height = 18
+    gNmNameL.Font.Bold = True
+    y = y + 70
+    lblType.Left = 12: lblType.Top = y: lblType.Width = 326
+    lblType.Caption = NeonL("lbl_dxf_units")
+    lblType.Visible = True
+    cboType.Left = 12: cboType.Top = y + 18: cboType.Width = 326
+    cboType.Clear
+    cboType.AddItem NeonL("dxf_u_metric")
+    cboType.AddItem NeonL("dxf_u_english")
+    cboType.AddItem NeonL("dxf_u_auto")
+    u = CLng(NeonDxfNum("Units", 2))
+    cboType.ListIndex = IIf(u = 2, 0, IIf(u = 1, 1, 2))
+    cboType.Visible = True
+    y = y + 48
+    chkFit.Left = 12: chkFit.Top = y: chkFit.Width = 326
+    chkFit.Caption = NeonL("chk_dxf_reduce")
+    chkFit.Value = (GetSetting("NeonCenterline", "Dxf", "Reduce", "1") = "1")
+    chkFit.Visible = True
+    chkAsk.Left = 12: chkAsk.Top = y + 22: chkAsk.Width = 326
+    chkAsk.Caption = NeonL("chk_dxf_group")
+    chkAsk.Value = (GetSetting("NeonCenterline", "Dxf", "Group", "1") = "1")
+    chkAsk.Visible = True
+    y = y + 50
+    GromRow lblCut, cboCut, y, NeonL("lbl_dxf_gap")
+    BoxList cboCut, Array("0", "5", "10", "20", "50"), NeonDxfNum("Gap", 10)
+    y = y + 30
+    lblHint.Left = 12: lblHint.Top = y: lblHint.Width = 326
+    lblHint.WordWrap = True
+    lblHint.Height = 70
+    lblHint.Caption = NeonL("dxf_hint")
+    lblHint.Visible = True
+    btnOK.Top = lblHint.Top + lblHint.Height + 8
+    btnCancel.Top = btnOK.Top
+    btnOK.Caption = NeonL("btn_dxf")
+    btnCancel.Caption = NeonL("btn_cancel")
+    btnOK.Visible = True
+    btnCancel.Visible = True
+    Me.Height = btnOK.Top + btnOK.Height + 50
+    gNmDir = NeonDxfStartDir()
+    gNmDirL.Caption = NmShortPath(gNmDir, 60)
+    DxfShowCount
+    NeonRunConfirmed = False
+End Sub
+
+' сколько DXF в выбранной папке
+Private Sub DxfShowCount()
+    Dim fl() As String
+    gNmNameL.Caption = NeonLF("dxf_count", NeonDxfList(gNmDir, fl))
 End Sub
 ' раскладка: «3050x2050» -> «3050 × 2050» для списка готовых размеров
 Private Function NestShow(ByVal s As String) As String
@@ -962,6 +1040,26 @@ End Sub
 Private Sub btnOK_Click()
     Dim t As Double, c As Double, st As Double, d As Double, w As Double, h As Double
     Dim nmS As String, nmP As String
+    Dim dxfL() As String
+    If NeonRunMode = 8 Then
+        If NeonDxfList(gNmDir, dxfL) = 0 Then
+            MsgBox NeonLF("dxf_nofiles", gNmDir), vbExclamation, NeonL("dxf_title")
+            Exit Sub
+        End If
+        d = ParseNum(cboCut.Text)
+        If d < 0 Or d > 1000 Then
+            MsgBox NeonL("bad_dxf_gap"), vbExclamation, NeonL("dxf_title")
+            Exit Sub
+        End If
+        SaveSetting "NeonCenterline", "Dxf", "Dir", gNmDir
+        SaveSetting "NeonCenterline", "Dxf", "Units", CStr(Choose(cboType.ListIndex + 1, 2, 1, 0))
+        SaveSetting "NeonCenterline", "Dxf", "Reduce", IIf(chkFit.Value, "1", "0")
+        SaveSetting "NeonCenterline", "Dxf", "Group", IIf(chkAsk.Value, "1", "0")
+        SaveSetting "NeonCenterline", "Dxf", "Gap", FmtNum(d)
+        NeonRunConfirmed = True
+        Me.Hide
+        Exit Sub
+    End If
     If NeonRunMode = 7 Then
         nmS = NmCurName()
         If Len(nmS) = 0 Then

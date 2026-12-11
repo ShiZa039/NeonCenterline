@@ -6,7 +6,7 @@
   itemData type="flyout" с flyoutBarRef на commandBarData type="menu" flyout="true" (как кнопки
   со списком в самом CorelDRAW, DrawUI.items.xml; без type="flyout" CorelDRAW 2026 кнопку не рисует).
   GUID не менять: по ним CorelDRAW узнаёт кнопки в настроенных рабочих пространствах.
-  Набор кнопок панели: [NeonToolbar 14]. При изменении состава панели поднять номер здесь и
+  Набор кнопок панели: [NeonToolbar 15]. При изменении состава панели поднять номер здесь и
   NEON_TOOLBAR_VER в src/NeonUI.bas — после обновления плагин сам сбросит панель к этому составу.
 -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:frmwrk="Corel Framework Data">
@@ -138,6 +138,13 @@
                 userCaption="Сохранить по правилам"
                 userToolTip="Сохранить документ под именем по правилам отдела: части имени (печать, материал, размеры, клиент, номер) — из файла правил, папка — деревом, номер — следующий по порядку в папке"
                 enable="true"/>
+      <itemData guid="eeabcbdd-afdf-55ae-8b2e-308cbf207f86"
+                icon="guid://eeabcbdd-afdf-55ae-8b2e-308cbf207f86"
+                dynamicCommand="NeonCenterline.NeonTools.ImportDxfBatch"
+                dynamicCategory="2cc24a3e-fe24-4708-9a74-9c75406eebcd"
+                userCaption="Импорт DXF пачкой"
+                userToolTip="Импортировать все DXF из папки без окна «Импорт файла AutoCAD» (проекция сверху, масштаб 1:1, единицы и узлы — в окне плагина); каждый файл — группа с именем файла, детали рядами справа от страницы. Отмена — Ctrl+Z"
+                enable="true"/>
       <!-- кнопки-группы: открывают выпадающий список команд -->
       <itemData guid="58b78302-39ef-5436-8097-5392406fe15a"
                 type="flyout"
@@ -153,7 +160,7 @@
                 flyoutBarRef="5731901c-4115-58a7-9466-9da0ca279658"
                 icon="guid://d32b7178-2e37-5391-aca2-12628ac3838b"
                 userCaption="Раскладка"
-                userToolTip="Раскладка на листы (бета), одинаковые — в группы, лапша, кубик, люверсы"
+                userToolTip="Импорт DXF пачкой, раскладка на листы (бета), одинаковые — в группы, лапша, кубик, люверсы"
                 enable="true"/>
       <itemData guid="305a1621-a721-5784-9de2-b2338e83336c"
                 type="flyout"
@@ -210,6 +217,7 @@
                       nonLocalizableName="NeonCenterline Layout"
                       flyout="true">
         <menu>
+          <item guidRef="eeabcbdd-afdf-55ae-8b2e-308cbf207f86"/>
           <item guidRef="b4b6f389-35cc-5b46-b3db-ffb4e200250f"/>
           <item guidRef="3ef0efdf-6719-53ff-a444-924cb4d86b5e"/>
           <item guidRef="da18bf83-4d0f-5e8b-8834-e23137080009"/>

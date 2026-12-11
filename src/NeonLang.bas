@@ -721,6 +721,66 @@ Private Function LangRu_6(ByVal key As String, s As String) As Boolean
         s = s & LD("#_ug~#} #a w_`jml g o_fcdj #[#j_kgl_ug~#] #pm pngpimk.$000A$000A#[#w_`jml#]$000A{#n")
         s = s & LD("#dv_q{#}_{#k_qdog_j#}_{#o_fkdoz#}_{#ijgdlq#}_{#lmkdo#}$000A$000A[#ndv_q{#]$000A720 =")
         s = s & LD(" #Glqdo{dol_~ ndv_q{$000A$000A#[#k_qdog_j#]$000Ablock = #@_lldo `j|i_rq$000A")
+    Case "dxf_title"
+        s = s & LD("#Gknmoq #DXF #n_vimh")
+    Case "lbl_dxf_dir"
+        s = s & LD("#N_ni_ p s_hj_kg #DXF:")
+    Case "dxf_pick"
+        s = s & LD("#N_ni_ p s_hj_kg #DXF")
+    Case "dxf_count"
+        s = s & LD("#S_hjma #DXF #a n_nid: #{0}")
+    Case "lbl_dxf_units"
+        s = s & LD("#Dcglguz:")
+    Case "dxf_u_metric"
+        s = s & LD("#Kdqogvdpigd (1 dcglgu_ = 1 kk)")
+    Case "dxf_u_english"
+        s = s & LD("#?lbjghpigd (1 dcglgu_ = 1 c}hk)")
+    Case "dxf_u_auto"
+        s = s & LD("#?aqm (nm s_hjr)")
+    Case "chk_dxf_reduce"
+        s = s & LD("#Pmio_x_q{ vgpjm rfjma")
+    Case "chk_dxf_group"
+        s = s & LD("#I_eczh s_hj $2014 bornnmh p gkdldk s_hj_")
+    Case "lbl_dxf_gap"
+        s = s & LD("#O_ppqm~lgd kdecr cdq_j~kg, kk:")
+    Case "dxf_hint"
+        s = s & LD("#Apd #DXF #gf n_nig gknmoqgor}qp~ `df mil_ $00ABGknmoq s_hj_ #AutoCA")
+        s = s & LD("D$00BB: #nomdiug~ $2014 padotr, k_pwq_` 1:1, dcglguz g rfjz $2014 i_i az`")
+        s = s & LD("#o_lm fcdp{. #CorelDRAW #ld pmto_l~dq immocgl_qz gf s_hjma, nm|")
+        s = s & LD("#qmkr cdq_jg apq_}q o~c_kg pno_a_ mq pqo_lguz nm nmo~cir gk$0451l")
+        s = s & LD(" #s_hjma (2 o_l{wd 10) g mpq_}qp~ azcdjdllzkg.")
+    Case "btn_dxf"
+        s = s & LD("#Gknmoqgoma_q{")
+    Case "bad_dxf_gap"
+        s = s & LD("#O_ppqm~lgd kdecr cdq_j~kg $2014 mq 0 cm 1000 kk.")
+    Case "dxf_nofiles"
+        s = s & LD("#A n_nid ldq s_hjma #DXF:$000A{0}")
+    Case "dxf_prog"
+        s = s & LD("#Gknmoq s_hjma")
+    Case Else
+        LangRu_6 = False
+    End Select
+End Function
+
+Private Function LangRu_7(ByVal key As String, s As String) As Boolean
+    LangRu_7 = True
+    s = ""
+    Select Case key
+    Case "dxf_empty"
+        s = s & LD("#gf s_hj_ lgvdbm ld gknmoqgoma_jmp{")
+    Case "dxf_nogroup"
+        s = s & LD("#Ld rc_jmp{ pbornngoma_q{ m`ydiqz s_hj_ #{0}.")
+    Case "dxf_red_on"
+        s = s & LD("#rfjz pmio_x_jgp{")
+    Case "dxf_red_off"
+        s = s & LD("#rfjz ld pmio_x_jgp{")
+    Case "dxf_report"
+        s = s & LD("#Gknmoqgoma_lm s_hjma: #{0} #gf #{1}, #m`ydiqma: #{2} (#f_ #{5} #p).$000A")
+        s = s & LD("#Dcglguz: #{3}; {4}; #nomdiug~ $2014 padotr, k_pwq_` 1:1.$000ACdq_jg $2014 ")
+        s = s & LD("#o~c_kg pno_a_ mq pqo_lguz, nm nmo~cir gk$0451l s_hjma; apd azcdj")
+        s = s & LD("#dlz: c_j{wd $2014 $00ABO_pij_ci_ $25BE$00BB $2192 $00ABO_pij_ci_ l_ jgpqz$00BB.")
+    Case "dxf_rep_fail"
+        s = s & LD("#Ld gknmoqgoma_jgp{ (#{0}):{1}$000A$000A#Ndoa_~ mwg`i_: #{2}")
     Case "same_title"
         s = s & LD("#Mcgl_imazd $2014 a bornnz")
     Case "same_nosel"
@@ -764,15 +824,6 @@ Private Function LangRu_6(ByVal key As String, s As String) As Boolean
         s = s & LD("#O_pij_ci_: o_ki_ jgpq_ #{0}")
     Case "nest_labname"
         s = s & LD("#O_pij_ci_: nmcngp{ jgpq_ #{0}")
-    Case Else
-        LangRu_6 = False
-    End Select
-End Function
-
-Private Function LangRu_7(ByVal key As String, s As String) As Boolean
-    LangRu_7 = True
-    s = ""
-    Select Case key
     Case "nest_group"
         s = s & LD("#O_pij_ci_: jgpq #{0} #gf #{1} $00B7 {2}")
     Case "nest_label"
@@ -816,6 +867,15 @@ Private Function LangRu_7(ByVal key As String, s As String) As Boolean
         s = s & LD("#apd uadq_")
     Case "lbl_nest_size"
         s = s & LD("#Bmqmazh o_fkdo:")
+    Case Else
+        LangRu_7 = False
+    End Select
+End Function
+
+Private Function LangRu_8(ByVal key As String, s As String) As Boolean
+    LangRu_8 = True
+    s = ""
+    Select Case key
     Case "lbl_nest_len"
         s = s & LD("#Cjgl_ jgpq_, kk:")
     Case "lbl_nest_wid"
@@ -870,15 +930,6 @@ Private Function LangRu_7(ByVal key As String, s As String) As Boolean
         s = s & LD("#gimk (q_`jgvig, p`moig); `df b_jmvig o_f`go_}qp~ l_ |jdkdlqz")
         s = s & LD(" $2014 #q_i rcm`lm cj~ gknmoq_ #SVG/DXF #mclmh bornnmh. $00ABMcgl_imazd")
         s = s & LD("$00BB $2014 #apdbc_ nmwqrvlm.")
-    Case Else
-        LangRu_7 = False
-    End Select
-End Function
-
-Private Function LangRu_8(ByVal key As String, s As String) As Boolean
-    LangRu_8 = True
-    s = ""
-    Select Case key
     Case "btn_nest"
         s = s & LD("#O_fjmegq{")
     Case "bad_nest"
@@ -1543,6 +1594,67 @@ Private Function LangEn_6(ByVal key As String, s As String) As Boolean
         s = s & LD("late and a [lamination] section with a list.$000A$000A[template]$000A{pr")
         s = s & LD("int}_{material}_{size}_{client}_{number}$000A$000A[print]$000A720 = Indo")
         s = s & LD("or print$000A$000A[material]$000Ablock = Blackout banner$000A")
+    Case "dxf_title"
+        s = s & LD("Batch DXF import")
+    Case "lbl_dxf_dir"
+        s = s & LD("Folder with DXF files:")
+    Case "dxf_pick"
+        s = s & LD("Folder with DXF files")
+    Case "dxf_count"
+        s = s & LD("DXF files in the folder: {0}")
+    Case "lbl_dxf_units"
+        s = s & LD("Units:")
+    Case "dxf_u_metric"
+        s = s & LD("Metric (1 unit = 1 mm)")
+    Case "dxf_u_english"
+        s = s & LD("English (1 unit = 1 inch)")
+    Case "dxf_u_auto"
+        s = s & LD("Automatic (from the file)")
+    Case "chk_dxf_reduce"
+        s = s & LD("Auto-reduce nodes")
+    Case "chk_dxf_group"
+        s = s & LD("Each file as a group named after the file")
+    Case "lbl_dxf_gap"
+        s = s & LD("Gap between parts, mm:")
+    Case "dxf_hint"
+        s = s & LD("All DXF files in the folder are imported without the $0022Import")
+        s = s & LD(" AutoCAD file$0022 dialog: top projection, scale 1:1, units and ")
+        s = s & LD("nodes as chosen here. CorelDRAW does not keep the coordinate")
+        s = s & LD("s from the files, so the parts are laid out in rows to the r")
+        s = s & LD("ight of the page in file-name order (2 before 10) and stay s")
+        s = s & LD("elected.")
+    Case "btn_dxf"
+        s = s & LD("Import")
+    Case "bad_dxf_gap"
+        s = s & LD("The gap between parts is 0 to 1000 mm.")
+    Case "dxf_nofiles"
+        s = s & LD("No DXF files in the folder:$000A{0}")
+    Case "dxf_prog"
+        s = s & LD("Importing files")
+    Case Else
+        LangEn_6 = False
+    End Select
+End Function
+
+Private Function LangEn_7(ByVal key As String, s As String) As Boolean
+    LangEn_7 = True
+    s = ""
+    Select Case key
+    Case "dxf_empty"
+        s = s & LD("nothing was imported from the file")
+    Case "dxf_nogroup"
+        s = s & LD("Could not group the objects of {0}.")
+    Case "dxf_red_on"
+        s = s & LD("nodes reduced")
+    Case "dxf_red_off"
+        s = s & LD("nodes not reduced")
+    Case "dxf_report"
+        s = s & LD("Files imported: {0} of {1}, objects: {2} (in {5} s).$000AUnits: ")
+        s = s & LD("{3}; {4}; top projection, scale 1:1.$000AThe parts are in rows t")
+        s = s & LD("o the right of the page in file-name order and all selected:")
+        s = s & LD(" next $2014 Layout $25BE $2192 $0022Nest on sheets$0022.")
+    Case "dxf_rep_fail"
+        s = s & LD("Not imported ({0}):{1}$000A$000AFirst error: {2}")
     Case "same_title"
         s = s & LD("Group identical")
     Case "same_nosel"
@@ -1585,15 +1697,6 @@ Private Function LangEn_6(ByVal key As String, s As String) As Boolean
         s = s & LD("Nesting: sheet frame {0}")
     Case "nest_labname"
         s = s & LD("Nesting: sheet label {0}")
-    Case Else
-        LangEn_6 = False
-    End Select
-End Function
-
-Private Function LangEn_7(ByVal key As String, s As String) As Boolean
-    LangEn_7 = True
-    s = ""
-    Select Case key
     Case "nest_group"
         s = s & LD("Nesting: sheet {0} of {1} $00B7 {2}")
     Case "nest_label"
@@ -1637,6 +1740,15 @@ Private Function LangEn_7(ByVal key As String, s As String) As Boolean
         s = s & LD("all colours")
     Case "lbl_nest_size"
         s = s & LD("Preset size:")
+    Case Else
+        LangEn_7 = False
+    End Select
+End Function
+
+Private Function LangEn_8(ByVal key As String, s As String) As Boolean
+    LangEn_8 = True
+    s = ""
+    Select Case key
     Case "lbl_nest_len"
         s = s & LD("Sheet length, mm:")
     Case "lbl_nest_wid"
@@ -1692,15 +1804,6 @@ Private Function LangEn_7(ByVal key As String, s As String) As Boolean
         s = s & LD("); untick it to split groups into their elements $2014 handy for")
         s = s & LD(" an SVG/DXF import that comes as one group. $0022Identical$0022 grou")
         s = s & LD("ps are always nested one by one.")
-    Case Else
-        LangEn_7 = False
-    End Select
-End Function
-
-Private Function LangEn_8(ByVal key As String, s As String) As Boolean
-    LangEn_8 = True
-    s = ""
-    Select Case key
     Case "btn_nest"
         s = s & LD("Nest")
     Case "bad_nest"

@@ -12,7 +12,8 @@ Attribute VB_Name = "NeonTools"
 '    SplitLetters    — разбить на буквы: по объекту на букву, дырки остаются в своих буквах;
 '    MakeNoodles     — лапша: полосы заданной длины и ширины, резы зигзагом, отрезы в конце списка;
 '    MakeBox         — кубик: развёртка из 6 деталей под фрезеровку, соединение в ступеньку (четверть);
-'    SaveByRules     — сохранить документ под именем по правилам (шаблон и списки — в файле правил).
+'    SaveByRules     — сохранить документ под именем по правилам (шаблон и списки — в файле правил);
+'    ImportDxfBatch  — импорт всех DXF из папки без окна «Импорт файла AutoCAD», детали рядами.
 ' =====================================================================
 Option Explicit
 
@@ -3962,6 +3963,326 @@ Public Function NeonBoxNum(ByVal key As String, ByVal def As Double) As Double
     End If
 End Function
 ' ---------------------------------------------------------------------
+'  Кнопка «Импорт DXF пачкой» (группа «Раскладка ▾»): все DXF из папки — без окна «Импорт файла
+'  AutoCAD» (фильтр через ImportEx: проекция сверху, единицы и сокращение узлов из окна плагина, масштаб
+'  1:1). Каждый файл — группа с именем файла; детали рядами справа от страницы по порядку имён; все
+'  выделены. CorelDRAW ставит импорт в центр страницы — координаты из файлов не сохраняются
+' ---------------------------------------------------------------------
+Public Sub ImportDxfBatch()
+    Dim oldUnit As cdrUnit, grp As Boolean, errText As String, ttl As String, msg As String
+    Dim d As String, units As Long, reduce As Boolean, asGroup As Boolean, gap As Double
+    Dim fl() As String, n As Long, i As Long, nOk As Long, nObj As Long, nFail As Long, failList As String
+    Dim firstErr As String, e1 As String, lay As Layer, sr As ShapeRange, parts As ShapeRange, g As Shape
+    Dim nm As String, k As Long, t0 As Single, made As ShapeRange, sel As ShapeRange
+    ttl = NeonL("dxf_title")
+    If ActiveDocument Is Nothing Then
+        MsgBox NeonL("err_nodoc"), vbExclamation, ttl
+        Exit Sub
+    End If
+    If Not NeonInJob("dxf") Then
+        If Not AskDxfParams() Then
+            Exit Sub
+        End If
+        NeonJobRun "dxf", ttl
+        Exit Sub
+    End If
+    d = GetSetting("NeonCenterline", "Dxf", "Dir", "")
+    units = CLng(NeonDxfNum("Units", 2))
+    reduce = (GetSetting("NeonCenterline", "Dxf", "Reduce", "1") = "1")
+    asGroup = (GetSetting("NeonCenterline", "Dxf", "Group", "1") = "1")
+    gap = NeonDxfNum("Gap", 10)
+    n = NeonDxfList(d, fl)
+    If n = 0 Then
+        MsgBox NeonLF("dxf_nofiles", d), vbExclamation, ttl
+        Exit Sub
+    End If
+    t0 = Timer
+    oldUnit = ActiveDocument.Unit
+    ActiveDocument.Unit = cdrMillimeter
+    ActiveDocument.BeginCommandGroup ttl
+    grp = True
+    Optimization = True
+    EventsEnabled = False
+    On Error GoTo Fail
+    Set lay = ActiveDocument.ActiveLayer
+    Set parts = CreateShapeRange
+    Set made = CreateShapeRange
+    NeonProgPhase NeonL("dxf_prog"), n
+    For i = 0 To n - 1
+        NeonProgStep i
+        e1 = ""
+        Set sr = DxfImportOne(lay, d & "\" & fl(i), units, reduce, e1)
+        nm = fl(i)
+        k = InStrRev(nm, ".")
+        If k > 1 Then
+            nm = Left$(nm, k - 1)
+        End If
+        If sr Is Nothing Then
+            nFail = nFail + 1
+            If nFail <= 10 Then
+                failList = failList & vbCrLf & "• " & fl(i)
+            End If
+            If Len(firstErr) = 0 Then
+                firstErr = e1
+            End If
+        Else
+            nOk = nOk + 1
+            nObj = nObj + sr.Count
+            ' файл из нескольких объектов — группой (для раскладки — всегда; без галочки потом разгруппировать)
+            Set g = Nothing
+            If sr.Count > 1 Then
+                Set g = NtGroup(sr)
+            Else
+                Set g = sr(1)
+            End If
+            If g Is Nothing Then
+                errText = NeonLF("dxf_nogroup", fl(i))
+                GoTo Fin
+            End If
+            g.Name = nm
+            parts.Add g
+            If sr.Count > 1 Then
+                made.Add g
+            End If
+        End If
+    Next i
+    DxfLayout parts, gap
+    Set sel = CreateShapeRange
+    For i = 1 To parts.Count
+        If Not asGroup And DxfIn(made, parts(i)) Then
+            sel.AddRange parts(i).Ungroup
+        Else
+            sel.Add parts(i)
+        End If
+    Next i
+    sel.CreateSelection
+Fin:
+    On Error Resume Next
+    EventsEnabled = True
+    Optimization = False
+    If grp Then
+        ActiveDocument.EndCommandGroup
+    End If
+    ActiveDocument.Unit = oldUnit
+    ActiveWindow.Refresh
+    On Error GoTo 0
+    NeonProgEnd
+    If Len(errText) > 0 Then
+        MsgBox NeonLF("err_fail", errText), vbCritical, ttl
+        Exit Sub
+    End If
+    msg = NeonLF("dxf_report", nOk, n, nObj, NeonL(Choose(units + 1, "dxf_u_auto", "dxf_u_english", "dxf_u_metric")), _
+                 NeonL(IIf(reduce, "dxf_red_on", "dxf_red_off")), Format$(Timer - t0, "0"))
+    If nFail > 0 Then
+        If nFail > 10 Then
+            failList = failList & vbCrLf & "…"
+        End If
+        msg = msg & vbCrLf & vbCrLf & NeonLF("dxf_rep_fail", nFail, failList, firstErr)
+    End If
+    NeonReport msg, ttl, nOk > 0
+    NeonToolbarCheck
+    Exit Sub
+Fail:
+    errText = Err.Description
+    Resume Fin
+End Sub
+
+' один файл: фильтр AutoCAD без окна -> импортированные объекты (новые сверху на слое), Nothing — не вышло
+' (текст ошибки — в errText)
+Private Function DxfImportOne(lay As Layer, ByVal p As String, ByVal units As Long, ByVal reduce As Boolean, _
+                              errText As String) As ShapeRange
+    Dim opt As Object, flt As Object, n0 As Long, n1 As Long, sr As ShapeRange, k As Long
+    On Error GoTo Fail
+    n0 = lay.Shapes.Count
+    Set opt = CreateStructImportOptions
+    opt.MaintainLayers = False
+    Set flt = lay.ImportEx(p, cdrDXF, opt)
+    ' настройки фильтра (как в окне «Импорт файла AutoCAD»); какой нет у этой версии — пропустить
+    On Error Resume Next
+    flt.Projection = 0
+    flt.AutoReduceNodes = reduce
+    flt.Scaling = units
+    Err.Clear
+    On Error GoTo Fail
+    flt.Finish
+    n1 = lay.Shapes.Count
+    Set sr = CreateShapeRange
+    For k = 1 To n1 - n0
+        sr.Add lay.Shapes(k)
+    Next k
+    If sr.Count = 0 Then
+        ' импорт ушёл не на этот слой — берём то, что CorelDRAW выделил после импорта
+        Set sr = ActiveSelectionRange
+    End If
+    If sr.Count = 0 Then
+        errText = NeonL("dxf_empty")
+        Exit Function
+    End If
+    Set DxfImportOne = sr
+    Exit Function
+Fail:
+    errText = Err.Description
+End Function
+
+' детали рядами справа от страницы: ширина ряда — около стороны квадрата той же площади (не уже самой
+' широкой детали), ряды сверху вниз, верх первого ряда — по верху страницы
+Private Sub DxfLayout(parts As ShapeRange, ByVal gap As Double)
+    Dim i As Long, w As Double, h As Double, area As Double, maxW As Double, rowW As Double
+    Dim x0 As Double, y0 As Double, x As Double, y As Double, rowH As Double, pg As Object, sh As Shape
+    If parts.Count = 0 Then
+        Exit Sub
+    End If
+    For i = 1 To parts.Count
+        w = parts(i).SizeWidth: h = parts(i).SizeHeight
+        area = area + (w + gap) * (h + gap)
+        If w > maxW Then
+            maxW = w
+        End If
+    Next i
+    rowW = Sqr(area) * 1.2
+    If rowW < maxW Then
+        rowW = maxW
+    End If
+    Set pg = ActivePage
+    On Error Resume Next
+    x0 = pg.RightX + 50
+    y0 = pg.TopY
+    If Err.Number <> 0 Then
+        Err.Clear
+        x0 = pg.SizeWidth + 50
+        y0 = pg.SizeHeight
+    End If
+    On Error GoTo 0
+    x = x0: y = y0
+    For i = 1 To parts.Count
+        Set sh = parts(i)
+        w = sh.SizeWidth: h = sh.SizeHeight
+        If x > x0 And x + w > x0 + rowW Then
+            x = x0
+            y = y - rowH - gap
+            rowH = 0
+        End If
+        sh.Move x - sh.LeftX, y - sh.TopY
+        x = x + w + gap
+        If h > rowH Then
+            rowH = h
+        End If
+    Next i
+End Sub
+
+' фигура — в наборе (группы, собранные из нескольких объектов файла)
+Private Function DxfIn(sr As ShapeRange, sh As Shape) As Boolean
+    Dim i As Long
+    For i = 1 To sr.Count
+        If sr(i).StaticID = sh.StaticID Then
+            DxfIn = True
+            Exit Function
+        End If
+    Next i
+End Function
+
+' файлы DXF папки (имена) по порядку имён, числа — как числа (2 раньше 10); -> сколько
+Public Function NeonDxfList(ByVal d As String, fl() As String) As Long
+    Dim fso As Object, f As Object, n As Long, s As String, i As Long, j As Long, t As String
+    ReDim fl(0 To 63)
+    On Error Resume Next
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    If Len(d) = 0 Then
+        Exit Function
+    End If
+    If Not fso.FolderExists(d & "\") Then
+        Exit Function
+    End If
+    For Each f In fso.GetFolder(d & "\").Files
+        s = f.Name
+        If LCase$(Right$(s, 4)) = ".dxf" Then
+            If n > UBound(fl) Then
+                ReDim Preserve fl(0 To 2 * n)
+            End If
+            fl(n) = s
+            n = n + 1
+        End If
+    Next f
+    Err.Clear
+    On Error GoTo 0
+    ' вставками: сотни файлов — быстро
+    For i = 1 To n - 1
+        t = fl(i)
+        j = i - 1
+        Do While j >= 0
+            If DxfNameCmp(fl(j), t) <= 0 Then
+                Exit Do
+            End If
+            fl(j + 1) = fl(j)
+            j = j - 1
+        Loop
+        fl(j + 1) = t
+    Next i
+    NeonDxfList = n
+End Function
+
+' сравнение имён: числа — по значению, остальное — без учёта регистра; -1, 0, 1
+Public Function DxfNameCmp(ByVal a As String, ByVal b As String) As Long
+    Dim i As Long, j As Long, ca As String, cb As String, na As String, nb As String
+    a = LCase$(a): b = LCase$(b)
+    i = 1: j = 1
+    Do While i <= Len(a) And j <= Len(b)
+        ca = Mid$(a, i, 1): cb = Mid$(b, j, 1)
+        If ca Like "#" And cb Like "#" Then
+            na = "": nb = ""
+            Do While i <= Len(a)
+                If Not (Mid$(a, i, 1) Like "#") Then
+                    Exit Do
+                End If
+                na = na & Mid$(a, i, 1)
+                i = i + 1
+            Loop
+            Do While j <= Len(b)
+                If Not (Mid$(b, j, 1) Like "#") Then
+                    Exit Do
+                End If
+                nb = nb & Mid$(b, j, 1)
+                j = j + 1
+            Loop
+            Do While Len(na) > 1 And Left$(na, 1) = "0"
+                na = Mid$(na, 2)
+            Loop
+            Do While Len(nb) > 1 And Left$(nb, 1) = "0"
+                nb = Mid$(nb, 2)
+            Loop
+            If Len(na) <> Len(nb) Then
+                DxfNameCmp = IIf(Len(na) < Len(nb), -1, 1)
+                Exit Function
+            End If
+            If na <> nb Then
+                DxfNameCmp = IIf(na < nb, -1, 1)
+                Exit Function
+            End If
+        Else
+            If ca <> cb Then
+                DxfNameCmp = IIf(ca < cb, -1, 1)
+                Exit Function
+            End If
+            i = i + 1: j = j + 1
+        End If
+    Loop
+    If i <= Len(a) Then
+        DxfNameCmp = 1
+    ElseIf j <= Len(b) Then
+        DxfNameCmp = -1
+    End If
+End Function
+
+Public Function NeonDxfNum(ByVal key As String, ByVal def As Double) As Double
+    Dim s As String
+    s = GetSetting("NeonCenterline", "Dxf", key, "")
+    If Len(Trim$(s)) = 0 Then
+        NeonDxfNum = def
+    Else
+        NeonDxfNum = ParseNum(s)
+    End If
+End Function
+' ---------------------------------------------------------------------
 '  Кнопка «Сохранить по правилам»: окно (части имени из файла правил, папка, номер) -> сохранить как
 ' ---------------------------------------------------------------------
 Public Sub SaveByRules()
@@ -4141,16 +4462,16 @@ Public Function NeonNmNextNum(ByVal d As String) As Long
 End Function
 
 ' окно выбора папки деревом (CorelDRAW; нет — окно Windows)
-Public Function NeonNmPickFolder(ByVal start As String) As String
+Public Function NeonNmPickFolder(ByVal start As String, ByVal ttl As String) As String
     Dim app As Object, r As String, sh As Object, f As Object
     On Error Resume Next
     Set app = Application
-    r = app.CorelScriptTools.GetFolder(start & "\", NeonL("nm_pick_dir"))
+    r = app.CorelScriptTools.GetFolder(start & "\", ttl)
     If Err.Number <> 0 Then
         Err.Clear
         r = ""
         Set sh = CreateObject("Shell.Application")
-        Set f = sh.BrowseForFolder(0, NeonL("nm_pick_dir"), &H41, 0)
+        Set f = sh.BrowseForFolder(0, ttl, &H41, 0)
         If Not f Is Nothing Then
             r = f.Self.Path
         End If

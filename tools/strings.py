@@ -384,6 +384,38 @@ STRINGS = {
                       '\n'
                       '[material]\n'
                       'block = Blackout banner\n'),
+    'dxf_title':     ('Импорт DXF пачкой', 'Batch DXF import'),
+    'lbl_dxf_dir':   ('Папка с файлами DXF:', 'Folder with DXF files:'),
+    'dxf_pick':      ('Папка с файлами DXF', 'Folder with DXF files'),
+    'dxf_count':     ('Файлов DXF в папке: {0}', 'DXF files in the folder: {0}'),
+    'lbl_dxf_units': ('Единицы:', 'Units:'),
+    'dxf_u_metric':  ('Метрические (1 единица = 1 мм)', 'Metric (1 unit = 1 mm)'),
+    'dxf_u_english': ('Английские (1 единица = 1 дюйм)', 'English (1 unit = 1 inch)'),
+    'dxf_u_auto':    ('Авто (по файлу)', 'Automatic (from the file)'),
+    'chk_dxf_reduce':('Сокращать число узлов', 'Auto-reduce nodes'),
+    'chk_dxf_group': ('Каждый файл — группой с именем файла', 'Each file as a group named after the file'),
+    'lbl_dxf_gap':   ('Расстояние между деталями, мм:', 'Gap between parts, mm:'),
+    'dxf_hint':      ('Все DXF из папки импортируются без окна «Импорт файла AutoCAD»: проекция — сверху, масштаб 1:1, '
+                      'единицы и узлы — как выбрано здесь. CorelDRAW не сохраняет координаты из файлов, поэтому детали встают рядами '
+                      'справа от страницы по порядку имён файлов (2 раньше 10) и остаются выделенными.',
+                      'All DXF files in the folder are imported without the "Import AutoCAD file" dialog: top projection, scale 1:1, '
+                      'units and nodes as chosen here. CorelDRAW does not keep the coordinates from the files, so the parts are laid out '
+                      'in rows to the right of the page in file-name order (2 before 10) and stay selected.'),
+    'btn_dxf':       ('Импортировать', 'Import'),
+    'bad_dxf_gap':   ('Расстояние между деталями — от 0 до 1000 мм.', 'The gap between parts is 0 to 1000 mm.'),
+    'dxf_nofiles':   ('В папке нет файлов DXF:\n{0}', 'No DXF files in the folder:\n{0}'),
+    'dxf_prog':      ('Импорт файлов', 'Importing files'),
+    'dxf_empty':     ('из файла ничего не импортировалось', 'nothing was imported from the file'),
+    'dxf_nogroup':   ('Не удалось сгруппировать объекты файла {0}.', 'Could not group the objects of {0}.'),
+    'dxf_red_on':    ('узлы сокращались', 'nodes reduced'),
+    'dxf_red_off':   ('узлы не сокращались', 'nodes not reduced'),
+    'dxf_report':    ('Импортировано файлов: {0} из {1}, объектов: {2} (за {5} с).\n'
+                      'Единицы: {3}; {4}; проекция — сверху, масштаб 1:1.\n'
+                      'Детали — рядами справа от страницы, по порядку имён файлов; все выделены: дальше — «Раскладка ▾» → «Раскладка на листы».',
+                      'Files imported: {0} of {1}, objects: {2} (in {5} s).\n'
+                      'Units: {3}; {4}; top projection, scale 1:1.\n'
+                      'The parts are in rows to the right of the page in file-name order and all selected: next — Layout ▾ → "Nest on sheets".'),
+    'dxf_rep_fail':  ('Не импортировались ({0}):{1}\n\nПервая ошибка: {2}', 'Not imported ({0}):{1}\n\nFirst error: {2}'),
     'same_title':    ('Одинаковые — в группы', 'Group identical'),
     'same_nosel':    ('Выделите объекты: кривые, текст, фигуры.', 'Select the objects: curves, text, shapes.'),
     'same_none':     ('Одинаковых объектов не найдено: все {0} разные.\n\nОдинаковые — одна форма с точностью до 0,1 мм (без поворота и зеркала) и один цвет.',

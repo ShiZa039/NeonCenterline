@@ -21,12 +21,15 @@ Private Const cdrGroupShape As Long = 1
 Private Const cdrCurveShape As Long = 2
 Private Const cdrCurveSegment As Long = 3
 Private Const cdrMillimeter As Long = 4
+Private Const cdrDXF As Long = 1300
 Private ActiveDocument As Object, ActivePage As Object, ActiveWindow As Object, Application As Object
 Private Optimization As Boolean, EventsEnabled As Boolean
 Private GMSManager As Object
 Private Function ActiveSelectionRange() As Object
 End Function
 Private Function CreateShapeRange() As Object
+End Function
+Private Function CreateStructImportOptions() As Object
 End Function
 Private Function CreateRGBColor(ByVal r As Long, ByVal g As Long, ByVal b As Long) As Object
 End Function
