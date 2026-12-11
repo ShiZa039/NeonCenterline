@@ -49,7 +49,7 @@ names = []
 for name, path, call in MODS:
     s = open(path, encoding='utf-8').read()
     s = "\n".join(l for l in s.splitlines() if not l.startswith("Attribute VB_"))
-    for t in ['ShapeRange', 'Layer', 'Shape', 'Collection', 'Curve', 'SubPath', 'Segment', 'Node', 'Color', 'Document', 'Window']:
+    for t in ['ShapeRange', 'Layer', 'Shape', 'Collection', 'Curve', 'SubPath', 'Segment', 'Node', 'Color', 'Document', 'Window', 'StructImportOptions']:
         s = re.sub(r'\bAs %s\b' % t, 'As Object', s)
     s = re.sub(r'\bAs cdrUnit\b', 'As Long', s)
     # поля окна с событиями (WithEvents … As MSForms.ComboBox) — LibreOffice их не знает

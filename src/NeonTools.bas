@@ -4050,7 +4050,7 @@ Public Sub ImportDxfBatch()
     Set sel = CreateShapeRange
     For i = 1 To parts.Count
         If Not asGroup And DxfIn(made, parts(i)) Then
-            sel.AddRange parts(i).Ungroup
+            sel.AddRange NtUngroup(parts(i))
         Else
             sel.Add parts(i)
         End If
@@ -4091,7 +4091,7 @@ End Sub
 ' (текст ошибки — в errText)
 Private Function DxfImportOne(lay As Layer, ByVal p As String, ByVal units As Long, ByVal reduce As Boolean, _
                               errText As String) As ShapeRange
-    Dim opt As Object, flt As Object, n0 As Long, n1 As Long, sr As ShapeRange, k As Long
+    Dim opt As StructImportOptions, flt As Object, n0 As Long, n1 As Long, sr As ShapeRange, k As Long
     On Error GoTo Fail
     n0 = lay.Shapes.Count
     Set opt = CreateStructImportOptions
@@ -4315,7 +4315,11 @@ Public Function NeonNmRulesPath() As String
     Dim p As String
     p = GetSetting("NeonCenterline", "Naming", "Rules", "")
     If Len(p) = 0 Then
-        p = Environ$("APPDATA") & "\NeonCenterline\" & NM_FILE
+        ' не Environ$: он отдаёт ANSI и портит путь с русским именем пользователя на нерусской Windows
+        On Error Resume Next
+        p = CreateObject("WScript.Shell").ExpandEnvironmentStrings("%APPDATA%") & "\NeonCenterline\" & NM_FILE
+        Err.Clear
+        On Error GoTo 0
     End If
     NeonNmRulesPath = p
 End Function

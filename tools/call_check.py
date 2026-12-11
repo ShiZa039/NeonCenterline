@@ -71,6 +71,21 @@ for f in files:
                 mn, mx, _ = procs[m.group(1).lower()]
                 if not (mn <= len(args) <= mx):
                     print(f'{os.path.basename(f)}:{n}: {m.group(1)} {len(args)} args, expected {mn}..{mx}'); bad += 1
+# методы CorelDRAW, которые ничего не возвращают (Sub): в выражении или как аргумент VBA не компилирует модуль
+# («Expected Function or variable»), LibreOffice это пропускает. Ungroup -> UngroupEx (или NtUngroup)
+SUBS = ('Ungroup', 'Delete', 'CreateSelection', 'AddToSelection', 'RemoveFromSelection', 'Move', 'SetPosition',
+        'SetSize', 'BeginCommandGroup', 'EndCommandGroup', 'Refresh')
+for f in files:
+    for n, l in enumerate(clean(open(f, encoding='utf-8').read()), 1):
+        for st in l.split(':'):
+            for m in re.finditer(r'\.(' + '|'.join(SUBS) + r')\b', st):
+                # можно: «объект.Метод аргументы» в начале оператора (объект — имя, точки, индексы в скобках)
+                head = re.sub(r'^\s*Call\s+', '', st[:m.start()]).strip()
+                while re.search(r'\([^()]*\)', head):
+                    head = re.sub(r'\([^()]*\)', '', head)
+                if not re.search(r'[\s=,]', head):
+                    continue
+                print(f'{os.path.basename(f)}:{n}: .{m.group(1)} — метод без результата стоит в выражении: {st.strip()}'); bad += 1
 # NeonLF: число подстановок
 for f in files:
     src = re.sub(r' _\r?\n\s*', ' ', open(f, encoding='utf-8').read())

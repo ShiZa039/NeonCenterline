@@ -96,6 +96,12 @@ If method = 0 Then
 **Симптом.** «Wrong number of arguments» в VBA (LibreOffice часто молчит).
 **Как не наступить.** `tools/call_check.py` — после каждого изменения сигнатуры.
 
+### Метод без результата в выражении — модуль не компилируется целиком
+
+**Симптом.** Редактор VBA открывается в режиме [break] на строке вида `sel.AddRange sh.Ungroup` («Expected Function or variable»); не работает ни одна кнопка этого модуля.
+**Причина.** `Shape.Ungroup` в CorelDRAW — `Sub`, ничего не возвращает; набор фигур после разгруппировки даёт `UngroupEx` (только через `Object`, см. ниже) или наш `NtUngroup`. LibreOffice члены объектов CorelDRAW не проверяет и такое пропускает. Так было в импорте DXF пачкой (11.12, до выпуска).
+**Как не наступить.** `tools/call_check.py` ловит методы-`Sub` CorelDRAW (`Ungroup`, `Delete`, `Move`, `CreateSelection`…) в выражении или в аргументе. Новый такой метод — дописать в список `SUBS`.
+
 ### Члены, которых нет в старых CorelDRAW, — только через `Object`
 
 `Shape.Properties`, `Document.Undo`, `Shape.UngroupEx`, `ActiveView.ToFitShapeRange` и т. п. вызываются через переменную `As Object` (`Set o = sh: o.Properties(...)`), с `On Error Resume Next`. При раннем связывании модуль в старом CorelDRAW не скомпилировался бы целиком — не работала бы ни одна кнопка.
